@@ -1,166 +1,194 @@
----
-title: Car Plate Detection And Recognition
-emoji: 🚗
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 7860
----
+# License Plate Detection & Recognition
 
-# License Plate Detection and Recognition
+Ứng dụng web nhận diện biển số xe trong ảnh và video, sử dụng **YOLO11** để phát hiện biển số và vùng ký tự, kết hợp **ResNet50** để phân loại ký tự. Frontend HTML/CSS/JavaScript và API FastAPI chạy chung một máy chủ; ứng dụng mặc định xử lý bằng CPU.
 
-[![Python](https://img.shields.io/badge/Python-3.13.15-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-red.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Ultralytics YOLO](https://img.shields.io/badge/Ultralytics-YOLO-purple.svg)](https://docs.ultralytics.com/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-Image%20Processing-green.svg?logo=opencv&logoColor=white)](https://opencv.org/)
-[![NumPy](https://img.shields.io/badge/NumPy-Numerical%20Computing-blue.svg?logo=numpy&logoColor=white)](https://numpy.org/)
-[![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-purple.svg)](https://pandas.org/)
-[![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-orange.svg)](https://matplotlib.org/)
+**[Mở bản demo](https://finances-joan-adventures-thousands.trycloudflare.com)**
 
-## Table of Contents
-- [Introduction](#1-introduction)
-- [Dataset](#2-dataset)
-- [Methodology](#3-methodology)
-- [Experimental Setup](#4-experimental-setup)
-- [Results and Discussion](#5-results-and-discussion)
-- [Installation and Usage](#6-installation-and-usage)
-- [Conclusion](#7-conclusion)
-- [References](#8-references)
+Bản demo chạy trên **Nodaroo VPS**, truy cập qua **Cloudflare Tunnel**. Máy cá nhân không cần bật. Link Quick Tunnel có thể thay đổi khi tunnel được khởi động lại.
 
-## 1. Introduction
+![Giao diện nhận diện biển số](giao-dien-da-trien-khai.png)
 
-This project develops an end-to-end license plate detection and recognition system using **YOLOv11** for license plate localization and bounding-box detection, combined with a **CNN-based Optical Character Recognition (OCR)** model for character recognition.
+## Chức năng
 
-The project also implements an end-to-end benchmarking pipeline to evaluate detection accuracy, recognition performance, and inference time. Furthermore, the system is deployed through **web and mobile applications**, providing user-friendly interfaces for license plate detection and recognition in practical scenarios.
+- Nhận diện nhiều biển số trong một ảnh, hỗ trợ biển một hàng và hai hàng.
+- Hiển thị khung biển số, ảnh cắt, ký tự, chuỗi kết quả và điểm confidence.
+- Phân tích video, gộp các chuỗi giống nhau và lưu khoảng thời gian xuất hiện.
+- Chọn kết quả để xem chi tiết hoặc tua video đến thời điểm tương ứng.
+- Theo dõi tiến độ, hủy tác vụ, sao chép biển số, xuất CSV và tải ảnh/video kết quả.
 
-## 2. Dataset
+Hỗ trợ ảnh **JPG, JPEG, PNG, WEBP, BMP** và video **MP4, MOV, AVI, MKV, WEBM**. Giới hạn mặc định: **200 MB/tệp**, video tối đa **10 phút**.
 
-## 3. Methodology
+## Luồng nhận diện
 
-## 4. Experimental Setup
+1. YOLO11 phát hiện vùng biển số.
+2. Cắt vùng biển số, lọc bilateral và tăng tương phản bằng CLAHE.
+3. YOLO11 phát hiện các vùng ký tự.
+4. Chuyển ảnh ký tự sang grayscale, padding, resize về 128 × 128 và chuẩn hóa.
+5. ResNet50 phân loại từng ký tự trong bảng 32 nhãn.
+6. Sắp xếp theo tọa độ, tách hàng và ghép chuỗi biển số.
 
-## 5. Results and Discussion
+Ứng dụng không tự chèn dấu chấm hoặc gạch nối vào chuỗi nhận diện. Xem [tài liệu kỹ thuật](docs/technical.md) để biết chi tiết pipeline và cấu hình model.
 
-## 6. Installation and Usage
+## Chạy trên máy cá nhân
 
-### Deploy lên Nodaroo Docker VPS
+### Yêu cầu
 
-Xem [hướng dẫn Nodaroo](docs/deploy-nodaroo.md) để chạy FastAPI và model CPU trên Ubuntu, kiểm tra API và chia sẻ web qua Cloudflare Tunnel. Ứng dụng và tunnel chạy trên VPS nên máy cá nhân có thể tắt.
+- Python **3.12 hoặc 3.13 bản 64-bit**.
+- Git và [Git LFS](https://git-lfs.com/) để tải trọng số.
+- RAM khởi điểm **2 GB**, vài GB dung lượng trống cho thư viện, model và kết quả.
+- Internet khi tải mã nguồn và cài thư viện lần đầu.
 
-### Deploy lên Render
+### Tải mã nguồn và model
 
-Dùng Docker Web Service và Blueprint [`render.yaml`](render.yaml). Xem [hướng dẫn triển khai Render](docs/deploy-render.md) để chuẩn bị Git LFS, tạo dịch vụ và kiểm tra nhận diện. Blueprint chọn gói CPU/RAM trả phí; xem lại chi phí trên Render trước khi tạo dịch vụ.
+```bash
+git lfs install
+git clone https://github.com/nguyengiathanh1203/car-plate-detection-and-recognition.git
+cd car-plate-detection-and-recognition
+git lfs pull
+```
 
-### Nhận diện biển số — Bản chạy thử trên Windows
+Ba model được quản lý bằng Git LFS:
 
-Gói gồm frontend, backend FastAPI và đủ ba model cần để chạy nhận diện ảnh/video. Không cần PyCharm, Node.js hoặc GPU; ứng dụng mặc định chạy CPU.
+| Tệp | Vai trò |
+| --- | --- |
+| `backend/models/plate_detector.pt` | Phát hiện biển số |
+| `backend/models/character_detector.pt` | Phát hiện vùng ký tự |
+| `backend/models/resnet_training/best_model.pth` | Phân loại ký tự bằng ResNet50 |
 
-#### Chạy trong 3 bước
+Các tệp phải là trọng số thật, không phải tệp con trỏ Git LFS. Kiểm tra danh sách bằng `git lfs ls-files`.
 
-1. **Giải nén toàn bộ ZIP** vào một thư mục có quyền ghi, ví dụ `D:\License_Recognition_Demo`. Không chạy trực tiếp tệp bên trong cửa sổ ZIP.
-2. Cài **Python 3.12 hoặc 3.13 bản 64-bit** nếu máy chưa có, bật **Python Launcher** hoặc **Add python.exe to PATH**. Sau đó **nhấp đúp `setup.cmd`**, chờ thông báo `Setup completed`. Lần này cần Internet để tải thư viện.
-3. **Nhấp đúp `run.cmd`**, giữ cửa sổ terminal mở và truy cập **http://127.0.0.1:8000** bằng Chrome hoặc Edge.
+### Windows
 
-Những lần sau chỉ cần chạy `run.cmd`. Nhấn **Ctrl+C** trong terminal để dừng máy chủ.
-
-Nếu chạy bằng PowerShell, mở terminal trong thư mục có README này:
+Mở PowerShell tại thư mục dự án:
 
 ```powershell
 .\setup.cmd
 .\run.cmd
 ```
 
-Không cần kích hoạt môi trường ảo thủ công. `setup.cmd` tự tạo `.venv` trong thư mục giải nén. Khi chuyển gói sang máy khác hoặc chuyển vị trí thư mục, hãy giải nén ZIP vào vị trí mới và chạy lại `setup.cmd`.
+`setup.cmd` tạo môi trường `.venv` và cài thư viện. Những lần sau chỉ cần chạy `run.cmd`, rồi mở **http://127.0.0.1:8000**. Cũng có thể nhấp đúp hai tệp trong File Explorer.
 
-#### Yêu cầu
+Giữ cửa sổ máy chủ mở khi sử dụng; nhấn **Ctrl+C** để dừng. Khi chuyển dự án sang máy hoặc thư mục khác, tạo lại môi trường bằng `setup.cmd`.
 
-- Windows 10/11 bản 64-bit.
-- Python 3.12 hoặc 3.13 bản 64-bit. Tải từ [trang Python cho Windows](https://www.python.org/downloads/windows/); chọn bản 64-bit phù hợp, không dùng bản 32-bit.
-- Internet cho lần cài thư viện đầu tiên. Tệp ZIP không bao gồm các thư viện Python; quá trình cài có thể tải vài trăm MB và mất vài phút tùy mạng/máy.
-- Chừa thêm vài GB trống cho thư viện và tệp kết quả.
+### Ubuntu 24.04
 
-#### Thử nhận diện
+```bash
+sudo apt-get update
+sudo apt-get install -y python3 python3-venv libgl1 libglib2.0-0
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-cache-dir \
+  --index-url https://download.pytorch.org/whl/cpu \
+  --extra-index-url https://pypi.org/simple \
+  -r backend/requirements.txt
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
 
-1. Chọn **Ảnh** hoặc **Video**, rồi **Chọn tệp**.
-2. Bấm **Bắt đầu nhận diện**, chờ xử lý. Lần đầu cần nạp model nên có thể lâu hơn.
-3. Ảnh nhiều biển số: mỗi vùng là một dòng; bấm dòng để xem ảnh cắt và các ký tự đã sắp xếp.
-4. Video nhiều biển số: xem danh sách kết quả, bấm dòng hoặc khoảng thời gian để tua đến lần xuất hiện tương ứng.
-5. Có thể tải ảnh/video kết quả, sao chép chuỗi biển số hoặc xuất CSV.
+Mở **http://127.0.0.1:8000**. Nếu đăng nhập bằng `root` trên VPS, chạy các lệnh cài gói hệ thống mà không cần `sudo`.
 
-Bản này có **confidence** cho cả biển số và từng ký tự, đồng thời khung hiển thị bám sát và xoay theo hướng biển số khi đủ thông tin. Confidence là điểm tham khảo của model, không phải xác suất đã được hiệu chuẩn. Xem [cách tính điểm và khung vẽ](docs/confidence-and-outline.md).
+### Docker
 
-Có sẵn hai ảnh mẫu trong `samples/images/`: xe máy `59-U1 / 992.71` và ô tô `36A-385.87`. Kết quả chữ/số mong đợi lần lượt là `59U1 99271` và `36A38587`; không tự chèn dấu chấm hoặc gạch nối.
+Sau khi tải đủ model:
 
-Mặc định tối đa **200 MB/tệp**, video tối đa **10 phút**. Hỗ trợ ảnh JPG/PNG/WEBP/BMP và video MP4/MOV/AVI/MKV/WEBM; khuyên dùng MP4. Không cần bật GPU.
+```bash
+docker build -t plate-recognition .
+docker run --rm -p 7860:7860 plate-recognition
+```
 
-#### Trạng thái bản thử nghiệm
+Mở **http://localhost:7860**. Dockerfile dùng PyTorch CPU; cổng mặc định là `7860` và có thể thay bằng biến môi trường `PORT`.
 
-**Đã sửa classifier theo notebook huấn luyện của người dùng:** backbone `timm`, forward, ReLU và đầu vào 128×128. Hai ảnh hồi quy kèm theo hiện đọc đúng toàn bộ chữ/số. Đây chưa phải đánh giá accuracy trên tập test đầy đủ; mã tạo dữ liệu `.npy` vẫn chưa mô tả toàn bộ bước padding/resize từ crop. Giao diện tiếp tục hiển thị giới hạn xác minh này. Xem [báo cáo sửa OCR](docs/ocr-fix.md).
+## Cách sử dụng
 
-Nếu đang dùng bản ZIP trước, hãy giải nén bản mới vào thư mục riêng, chạy `setup.cmd` để cài thêm `timm`, rồi dừng máy chủ cũ bằng Ctrl+C trước khi chạy bản mới. Model đã nạp trong bộ nhớ chỉ đổi khi khởi động lại máy chủ.
+1. Chọn chế độ **Ảnh** hoặc **Video**, rồi tải tệp lên.
+2. Bấm **Bắt đầu nhận diện** và theo dõi tiến độ. Lần đầu cần nạp model.
+3. Chọn một kết quả để xem ảnh cắt, ký tự hoặc khoảng thời gian xuất hiện.
+4. Sao chép chuỗi, xuất CSV hoặc tải ảnh/video đã xử lý.
 
-Video mặc định phân tích khoảng **5 khung hình/giây**, có thể bỏ sót biển xuất hiện quá nhanh. Video kết quả **không có âm thanh**. Các chuỗi giống nhau được gộp và lưu nhiều khoảng xuất hiện; danh sách không đại diện cho số xe được theo dõi.
+Có sẵn ảnh kiểm tra trong [samples/images](samples/images):
 
-#### Cấu trúc thư mục
+| Ảnh mẫu | Chuỗi mong đợi |
+| --- | --- |
+| Xe máy — `motorbike_59U1_99271.jpg` | `59U1 99271` |
+| Ô tô — `car_36A_38587.png` | `36A38587` |
+
+## Triển khai trên Nodaroo VPS
+
+Bản demo hiện chạy trên **Ubuntu 24.04, 6 GiB RAM**, với ứng dụng tại `/opt/plate-recognition`:
+
+- FastAPI chạy tại `127.0.0.1:8000`, dùng một worker.
+- Cloudflare Tunnel cung cấp đường truy cập HTTPS công khai.
+- Backend và tunnel chạy trên VPS, độc lập với máy cá nhân.
+- Sau khi VPS restart, cần khởi động lại backend và tunnel; Quick Tunnel có thể cấp link mới.
+
+Xem [hướng dẫn cài đặt, khởi động và xem log](docs/deploy-nodaroo.md).
+
+## Cấu hình
+
+Đặt biến môi trường trước khi khởi động máy chủ:
+
+| Biến | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `MODEL_DEVICE` | `cpu` | Thiết bị chạy model; CPU đã được kiểm tra |
+| `MAX_UPLOAD_MB` | `200` | Dung lượng tối đa mỗi tệp, tính bằng MB |
+| `MAX_VIDEO_SECONDS` | `600` | Thời lượng video tối đa, tính bằng giây |
+| `VIDEO_INFERENCE_FPS` | `5` | Số khung hình phân tích mỗi giây, xấp xỉ theo FPS nguồn |
+| `PLATE_CONFIDENCE` | `0.3` | Ngưỡng phát hiện biển số |
+| `CHARACTER_CONFIDENCE` | `0.25` | Ngưỡng phát hiện vùng ký tự |
+
+Ví dụ giảm số khung hình phân tích video trên Windows:
+
+```powershell
+$env:VIDEO_INFERENCE_FPS = "2"
+.\run.cmd
+```
+
+## API
+
+| Phương thức | Đường dẫn | Chức năng |
+| --- | --- | --- |
+| `GET` | `/api/health` | Kiểm tra model và giới hạn xử lý |
+| `POST` | `/api/jobs` | Tạo tác vụ bằng multipart `file` và `kind` |
+| `GET` | `/api/jobs/{id}` | Lấy trạng thái, tiến độ và kết quả |
+| `DELETE` | `/api/jobs/{id}` | Yêu cầu hủy tác vụ |
+
+`kind` nhận giá trị `image` hoặc `video`. Tài liệu API tương tác ở **http://127.0.0.1:8000/docs** khi chạy trên máy cá nhân.
+
+## Kiểm tra và giới hạn
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest backend/test -q
+```
+
+Kết quả kiểm tra ngày **05/12/2026**: **17/17 bài kiểm tra đạt**. Đã kiểm tra thêm upload ảnh, xử lý video ngắn và tải kết quả trên VPS; hai ảnh mẫu đọc đúng các chuỗi ở bảng trên.
+
+- Các ảnh mẫu là kiểm tra hồi quy, chưa đại diện cho accuracy trên toàn bộ dataset.
+- Kiến trúc và forward của classifier đã được đối chiếu với notebook huấn luyện. Toàn bộ bước tạo dữ liệu ký tự trước huấn luyện vẫn chưa được xác minh đầy đủ.
+- Confidence là điểm tham khảo của model, chưa phải xác suất được hiệu chuẩn.
+- Video được lấy mẫu khoảng 5 khung hình/giây theo mặc định; biển xuất hiện quá nhanh có thể bị bỏ sót. Video đầu ra không có âm thanh.
+- Gộp video dựa trên chuỗi nhận diện trùng khớp; danh sách kết quả không phải số lượng xe được theo dõi.
+- Tác vụ và hàng đợi lưu trong bộ nhớ, mất khi máy chủ restart. Tệp xử lý nằm trong `.runtime` và được dọn theo cơ chế lưu tạm của ứng dụng.
+
+## Cấu trúc dự án
 
 ```text
-README.md                              Hướng dẫn này (kèm metadata Hugging Face Spaces)
-Dockerfile                             Cấu hình đóng gói chạy trên Hugging Face Spaces
-.gitattributes                         Cấu hình Git LFS cho trọng số mô hình (*.pt, *.pth)
-setup.cmd                              Cài môi trường và thư viện (Windows)
-run.cmd / run.ps1                      Khởi động ứng dụng (Windows)
-giao-dien-da-trien-khai.png            Ảnh giao diện tham khảo
-src/
-├── preprocess.py                      Tiền xử lý dữ liệu
-└── vit.py                             Kiến trúc Vision Transformer
-frontend/                              Giao diện HTML/CSS/JavaScript
-backend/
-├── requirements.txt                   Phiên bản thư viện đã dùng
-├── model_config.json                  Cấu hình và bảng nhãn classifier
-├── models/
-│   ├── plate_detector.pt
-│   ├── character_detector.pt
-│   └── resnet_training/best_model.pth
-└── ...                                Mã pipeline và API
-docs/
-├── technical.md                       Tài liệu kỹ thuật
-└── architecture.png                   Sơ đồ kiến trúc đã chốt
-samples/                               Ảnh mẫu và nhãn chuẩn
+backend/                  API FastAPI, pipeline và cấu hình model
+  models/                 Ba bộ trọng số được quản lý bằng Git LFS
+  test/                   Kiểm tra logic, API và hồi quy model
+frontend/                 Giao diện HTML, CSS, JavaScript
+samples/                  Ảnh mẫu và chuỗi kết quả mong đợi
+docs/                     Tài liệu kỹ thuật và hướng dẫn vận hành
+src/                      Tệp nghiên cứu ban đầu
+Dockerfile                Đóng gói ứng dụng với PyTorch CPU
+setup.cmd                 Tạo môi trường và cài thư viện trên Windows
+run.cmd / run.ps1         Khởi động ứng dụng trên Windows
 ```
 
-Ảnh mẫu và nhãn chuẩn nằm trong `samples/`; có thể dùng ngay bằng nút **Chọn tệp**.
+Pipeline web sử dụng các module trong `backend/`. Môi trường `.venv`, cache và dữ liệu `.runtime` không được đưa vào Git.
 
-Gói không kèm `.venv`, cache, dữ liệu tải lên/kết quả thử, thông tin IDE hoặc `checkpoint.pth` dùng để tiếp tục huấn luyện. `checkpoint.pth` không cần cho chạy ứng dụng; metadata cần dùng đã có trong `model_config.json`.
+## Tài liệu
 
-#### Khi gặp lỗi
-
-- **Không tìm thấy Python:** cài Python 3.12 hoặc 3.13 64-bit và bật launcher/PATH, rồi chạy lại `setup.cmd`.
-- **`No module named ...` hoặc cài chưa xong:** chạy lại `setup.cmd`; giữ cửa sổ lỗi để xem nguyên nhân. Kiểm tra mạng và dung lượng đĩa.
-- **Trang web không mở được:** kiểm tra `run.cmd` vẫn chạy và có dòng `Uvicorn running`. Không mở `frontend/index.html` để nhận diện thực tế.
-- **Cổng 8000 đã được dùng:** dừng máy chủ cũ bằng Ctrl+C. Có thể dùng lệnh dưới từ thư mục chứa README này, rồi mở **http://127.0.0.1:8001**:
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
-```
-
-- **Chuyển thư mục rồi không chạy được:** giải nén lại ZIP tại vị trí muốn dùng và chạy lại `setup.cmd`, vì môi trường ảo chứa đường dẫn của máy cài đặt.
-
-Tài liệu: [kiến trúc, API, cấu hình và kiểm tra](docs/technical.md) | [ảnh giao diện](giao-dien-da-trien-khai.png).
-
-### Deploy lên Hugging Face Spaces (Docker)
-
-1. Tạo Space mới trên [Hugging Face Spaces](https://huggingface.co/new-space), chọn **SDK: Docker** (Blank), phần cứng **CPU basic (2 vCPU · 16 GB RAM · Free)** và tạo một **User Access Token** có quyền **Write**.
-2. Commit mã nguồn (Git LFS đã được cấu hình sẵn trong `.gitattributes` cho `*.pt` và `*.pth`) rồi đẩy lên Space:
-
-```powershell
-git add .
-git commit -m "Add web app and Hugging Face Spaces Docker config"
-git remote add hf https://huggingface.co/spaces/<ten-tai-khoan>/<ten-space>
-git push hf main
-```
-
-3. Khi được hỏi tài khoản/mật khẩu Git, nhập `<ten-tai-khoan>` và dán **Access Token (Write)** làm mật khẩu. Space sẽ tự build `Dockerfile` và chạy tại `https://<ten-tai-khoan>-<ten-space>.hf.space`.
-
-## 7. Conclusion
-
-## 8. References
+- [Kiến trúc, API và cấu hình](docs/technical.md)
+- [Triển khai Nodaroo VPS và Cloudflare Tunnel](docs/deploy-nodaroo.md)
+- [Cách tính confidence và khung biển số](docs/confidence-and-outline.md)
+- [Đối chiếu và sửa pipeline OCR](docs/ocr-fix.md)
+- [Ảnh mẫu và nhãn mong đợi](samples/README.md)
