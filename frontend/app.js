@@ -290,6 +290,7 @@ async function recognize() {
         throw new Error(job.error || "Xử lý thất bại.");
       if (job.status === "cancelled") throw new Error("Tác vụ đã được hủy.");
       if (job.status === "completed") {
+        appendPredictionLog(job.result);
         renderResult(job.result);
         badge("Đã xử lý", "success");
         return;
@@ -340,6 +341,35 @@ async function cancel() {
       );
     }
   }
+}
+
+function appendPredictionLog(result) {
+  if (!result.prediction_log) return;
+  const list = $("prediction-log-list");
+  for (const previous of list.children) previous.open = false;
+  const entry = node("details", "prediction-log-entry");
+  entry.open = true;
+  const summary = node("summary");
+  summary.append(
+    node("span", "prediction-log-file", state.file.name),
+    node(
+      "span",
+      "muted",
+      `${new Date().toLocaleTimeString("vi-VN")} · ${result.prediction_log.status} · ${result.prediction_log.processing_time_ms.total} ms`,
+    ),
+  );
+  const download = node("a", "text-link", "Tải log JSON");
+  download.href = result.prediction_log_url;
+  download.download = "prediction.json";
+  entry.append(
+    summary,
+    node("pre", "prediction-log-json", JSON.stringify(result.prediction_log, null, 2)),
+    download,
+  );
+  list.prepend(entry);
+  while (list.children.length > 30) list.lastElementChild.remove();
+  $("prediction-log-empty").hidden = true;
+  $("prediction-log-count").textContent = `${list.children.length} lần`;
 }
 
 function renderResult(result) {

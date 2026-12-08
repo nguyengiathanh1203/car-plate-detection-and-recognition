@@ -14,8 +14,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from .config import settings
 from .errors import ProcessingCancelled
+from .prediction_log import build_prediction_log
 
 logger = logging.getLogger(__name__)
+prediction_logger = logging.getLogger("uvicorn.error.predictions")
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
 TERMINAL = {"completed", "failed", "cancelled"}
@@ -62,9 +64,19 @@ class JobStore:
                 raise ProcessingCancelled()
             updater = lambda value, text: self.update(job_id, progress=round(value, 2), message=text)
             method = self.engine.process_image if self.jobs[job_id]["kind"] == "image" else self.engine.process_video
+            started = time.perf_counter()
             result = method(source, folder, updater, event)
+            elapsed_ms = (time.perf_counter() - started) * 1000
             if event.is_set():
                 raise ProcessingCancelled()
+            config = json.loads(Path(__file__).with_name("model_config.json").read_text(encoding="utf-8"))
+            prediction_log = build_prediction_log(result, elapsed_ms, config["architecture"])
+            (folder / "prediction.json").write_text(
+                json.dumps(prediction_log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            result["prediction_log"] = prediction_log
+            result["prediction_log_url"] = f"/media/{folder.name}/prediction.json"
+            prediction_logger.info("Prediction job %s: %s", job_id,
+                                   json.dumps(prediction_log, ensure_ascii=False))
             self.update(job_id, status="completed", progress=100, message="Đã xử lý xong", result=result)
         except ProcessingCancelled:
             self.update(job_id, status="cancelled", message="Đã hủy xử lý")
