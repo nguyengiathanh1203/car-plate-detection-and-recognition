@@ -151,6 +151,7 @@ Toàn bộ đường cong hội tụ, ma trận nhầm lẫn trên tập kiểm 
 ### Yêu cầu cơ bản
 
 - **Python 3.12 hoặc 3.13 (64-bit)**.
+<<<<<<< HEAD
 - **Git và Git LFS** để tải các file trọng số mô hình.
 
 ### Tải các file trọng số mô hình
@@ -172,6 +173,25 @@ Lệnh này tự động tải 3 file trọng số cần thiết từ GitHub và
 Sau khi tải đầy đủ các file trọng số, thực hiện tại thư mục gốc của dự án:
 
 ```powershell
+=======
+- **Git LFS** để tải đầy đủ 3 tệp trọng số thật trong `backend/models/` (không phải tệp con trỏ dung lượng vài trăm byte):
+
+```bash
+git lfs install
+git lfs pull
+```
+### Tải các file trọng số cần thiết để chạy Web.
+```powershell
+git clone https://github.com/nguyengiathanh1203/car-plate-detection-and-recognition.git
+```
+### Khởi tạo môi trường và chạy chương trình (Windows)
+
+Tại thư mục gốc của dự án:
+
+
+```powershell
+cd car-plate-detection-and-recognition
+>>>>>>> dac7c0c64b1271fdfc514ba35cc868a1b6df97f1
 .\setup.cmd
 .\run.cmd
 ```
