@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: car-plate-recognition
+    runtime: docker
+    region: singapore
+    # Paid compute: review the price in Render before creating the service.
+    plan: 1c-2g
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: MODEL_DEVICE
+        value: cpu
+      - key: MAX_UPLOAD_MB
+        value: "200"
+      - key: MAX_VIDEO_SECONDS
+        value: "600"
+      - key: VIDEO_INFERENCE_FPS
+        value: "5"
