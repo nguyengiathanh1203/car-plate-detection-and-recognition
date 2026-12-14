@@ -4,8 +4,8 @@ import cv2
 import numpy as np
 import pytest
 import torch
-from backend.pipeline import RecognitionEngine
-from backend.preprocessing import load_image
+from backend.src.pipeline import RecognitionEngine
+from backend.src.preprocessing import load_image
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples" / "images"
 

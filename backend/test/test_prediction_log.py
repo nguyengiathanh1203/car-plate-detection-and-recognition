@@ -6,8 +6,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.main import app
-from backend.prediction_log import build_prediction_log
+from backend.src.main import app
+from backend.src.prediction_log import build_prediction_log
 
 
 def plate(lines):

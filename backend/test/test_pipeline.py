@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
-from backend.plate_assembly import assemble_plate, VideoPlateIndex
-from backend.preprocessing import load_image, crop_box, plate_geometry
-from backend.main import app
+from backend.src.plate_assembly import assemble_plate, VideoPlateIndex
+from backend.src.preprocessing import load_image, crop_box, plate_geometry
+from backend.src.main import app
 
 
 def character(label, x, y, width=10, height=20):
@@ -161,7 +161,7 @@ def test_invalid_content_fails_without_real_model_loading(client):
 
 
 def test_unexpected_crash_masks_internal_details_and_cleans_folder(client):
-    from backend.config import settings
+    from backend.src.config import settings
 
     class CrashingEngine:
         def process_image(self, source, folder, update, cancel):
@@ -181,7 +181,7 @@ def test_unexpected_crash_masks_internal_details_and_cleans_folder(client):
 
 
 def test_job_result_and_cancellation(client):
-    from backend.errors import ProcessingCancelled
+    from backend.src.errors import ProcessingCancelled
 
     class TestEngine:
         def process_image(self, source, folder, update, cancel):
@@ -202,3 +202,26 @@ def test_job_result_and_cancellation(client):
     job = wait_for_job(client, response.json()["id"])
     assert job["status"] == "completed"
     assert job["result"]["plates"] == []
+
+
+def test_backend_contains_only_inference_modules_and_weight_files():
+    from pathlib import Path
+    from backend.src.config import ROOT, settings
+
+    allowed_modules = {
+        "__init__.py",
+        "classifier.py",
+        "config.py",
+        "errors.py",
+        "main.py",
+        "model_config.json",
+        "pipeline.py",
+        "plate_assembly.py",
+        "prediction_log.py",
+        "preprocessing.py",
+    }
+    actual_files = {p.name for p in (ROOT / "backend" / "src").iterdir() if p.is_file()}
+    assert actual_files == allowed_modules
+    assert not (ROOT / "backend" / "weights").exists()
+    assert len(settings.weight_files) == 3
+    assert (ROOT / "training" / "scripts").is_dir()

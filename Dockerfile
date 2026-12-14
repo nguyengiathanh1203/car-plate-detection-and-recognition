@@ -17,7 +17,10 @@ RUN apt-get update \
 
 COPY backend/requirements.txt /tmp/requirements.txt
 RUN python -m pip install --upgrade pip \
-    && python -m pip install -r /tmp/requirements.txt
+    && python -m pip install \
+        --index-url https://download.pytorch.org/whl/cpu \
+        --extra-index-url https://pypi.org/simple \
+        -r /tmp/requirements.txt
 
 COPY backend ./backend
 COPY frontend ./frontend
@@ -26,4 +29,4 @@ RUN mkdir -p /app/.runtime
 
 EXPOSE 8000
 
-CMD ["python", "-m", "uvicorn", "backend.src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec python -m uvicorn backend.src.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers"]
