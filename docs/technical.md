@@ -12,16 +12,17 @@ Xem [README ở ngoài cùng](../README.md): cài Python 3.12 hoặc 3.13 64-bit
 ## Cấu trúc
 
 ```text
-frontend/                 Giao diện và xử lý tương tác
-backend/main.py           API tải tệp, tác vụ, tiến độ và hủy
-backend/pipeline.py       Luồng nhận diện dùng chung cho ảnh và video
-backend/preprocessing.py  Đọc ảnh, cắt vùng, xử lý ánh sáng và khử nhiễu
-backend/classifier.py     Nạp bộ phân loại ResNet50 và chuẩn hóa ký tự
-backend/plate_assembly.py  Sắp xếp tọa độ, ghép chuỗi, gộp kết quả video
-backend/model_config.json Metadata và cấu hình classifier cần xác nhận
-backend/models/           Trọng số có sẵn, giữ nguyên
-backend/test/             Kiểm tra logic, API và tích hợp
-.runtime/                 Tệp đầu vào/kết quả sinh tự động, không đưa vào Git
+frontend/                     Giao diện và xử lý tương tác
+backend/src/main.py           Điều phối tác vụ, tiến độ và hủy xử lý
+backend/src/pipeline.py       Luồng nhận diện dùng chung cho ảnh và video
+backend/src/preprocessing.py  Đọc ảnh, cắt vùng, xử lý ánh sáng và khử nhiễu
+backend/src/classifier.py     Nạp bộ phân loại ResNet50 và chuẩn hóa ký tự
+backend/src/plate_assembly.py Sắp xếp tọa độ, ghép chuỗi, gộp kết quả video
+backend/src/model_config.json Metadata và cấu hình bộ phân loại ký tự
+backend/models/               Ba tệp trọng số suy luận đã huấn luyện sẵn
+backend/test/                 Kiểm thử logic, hồi quy trọng số thật và ranh giới mô-đun
+training/                     Mã nguồn huấn luyện và công cụ kiểm tra checkpoint độc lập
+.runtime/                     Tệp đầu vào/kết quả sinh tự động, không đưa vào Git
 ```
 
 ## Luồng theo sơ đồ đã chốt
@@ -40,7 +41,7 @@ Hai detector có metadata YOLO11s và nhãn `license_plate` / `char_num`. `check
 
 Notebook đọc ảnh đã được chuẩn bị trong `.npy`, chưa có đầy đủ mã tạo ảnh ký tự từ crop. Vì vậy `architecture_verified: true` nhưng `training_config_verified: false`; chưa xác nhận toàn bộ bước padding/resize trước khi tạo dataset hoặc đánh giá accuracy trên test set. Không bật cờ xác minh đầy đủ chỉ dựa vào hai ảnh mẫu. Runtime không nạp `checkpoint.pth`: chỉ dùng ba tệp detector và `best_model.pth`, cùng bảng nhãn/mean/std lưu trong `model_config.json`.
 
-Có thể kiểm tra metadata của **các model cục bộ tin cậy** bằng `backend/inspect_models.py`; không dùng công cụ này với tệp tải lên. Người dùng web chỉ tải ảnh/video, không tải checkpoint.
+Có thể kiểm tra metadata của **các model cục bộ tin cậy** bằng `training/inspect_models.py`; không dùng công cụ này với tệp tải lên.
 
 ## Ảnh và video có nhiều biển
 
