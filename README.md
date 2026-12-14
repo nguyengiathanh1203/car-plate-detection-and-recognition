@@ -157,12 +157,17 @@ Toàn bộ đường cong hội tụ, ma trận nhầm lẫn trên tập kiểm 
 git lfs install
 git lfs pull
 ```
-
+### Tải các file trọng số cần thiết để chạy Web.
+```powershell
+git clone https://github.com/nguyengiathanh1203/car-plate-detection-and-recognition.git
+```
 ### Khởi tạo môi trường và chạy chương trình (Windows)
 
 Tại thư mục gốc của dự án:
 
+
 ```powershell
+cd car-plate-detection-and-recognition
 .\setup.cmd
 .\run.cmd
 ```
