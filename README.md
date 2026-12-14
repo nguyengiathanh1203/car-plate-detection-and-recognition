@@ -47,7 +47,7 @@ Bài toán được chia thành ba nhiệm vụ dữ liệu riêng biệt (phát
 
 | Tập dữ liệu | Quy mô và nguyên tắc xây dựng |
 | --- | --- |
-| **Tập huấn luyện (Train)** | `160.000` ảnh (`5.000` ảnh/lớp × `32` lớp) tổng hợp từ Roboflow OCR v1, Winter2897 và CCPD2019. |
+| **Tập huấn luyện (Train)** | `160.000` ảnh gốc + `160.000` ảnh tăng cường (`5.000` ảnh gốc + `5.000` ảnh tăng cường/lớp × `32` lớp) tổng hợp từ Roboflow OCR v1, Winter2897 và CCPD2019. |
 | **Tập xác thực (Validation)** | `32.000` ảnh (`1.000` ảnh/lớp × `32` lớp) tách theo nhóm ảnh nguồn, không giao với tập huấn luyện. |
 | **Tập kiểm tra độc lập (Test — Capstone)** | `10.620` ảnh từ nguồn Capstone Team 3 hoàn toàn tách biệt với nguồn huấn luyện. |
 | **Tập kiểm tra phần dư (Test — Phần dư)** | `15.517` ảnh từ phần dữ liệu còn lại chưa dùng của 3 nguồn gộp (tối đa `500` ảnh/lớp; riêng lớp `Q` gồm `17` ảnh hợp lệ), đã loại bỏ mọi nhóm ảnh nguồn từng xuất hiện ở tập huấn luyện và xác thực. |
