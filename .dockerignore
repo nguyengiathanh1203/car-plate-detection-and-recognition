@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.runtime
+*.log
+
+dataset
+docs
+notebook
+results
+samples
+
+.vscode
+.idea

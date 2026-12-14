@@ -1,0 +1,20 @@
+services:
+  license-plate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_DEVICE: cpu
+      MAX_UPLOAD_MB: "200"
+      MAX_VIDEO_SECONDS: "600"
+      VIDEO_INFERENCE_FPS: "5"
+      PLATE_CONFIDENCE: "0.3"
+      CHARACTER_CONFIDENCE: "0.25"
+    volumes:
+      - license_plate_runtime:/app/.runtime
+    restart: unless-stopped
+
+volumes:
+  license_plate_runtime:
