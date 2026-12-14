@@ -21,9 +21,9 @@ from .errors import ProcessingCancelled
 
 class RecognitionEngine:
     def __init__(self):
-        self.plate_detector = YOLO(str(settings.models_dir / "plate_detector.pt"))
-        self.character_detector = YOLO(str(settings.models_dir / "character_detector.pt"))
-        self.classifier = CharacterClassifier(settings.models_dir / "resnet_training/best_model.pth", settings.device)
+        self.plate_detector = YOLO(str(settings.plate_weights))
+        self.character_detector = YOLO(str(settings.character_weights))
+        self.classifier = CharacterClassifier(settings.classifier_weights, settings.device)
 
     def detect(self, frame: np.ndarray) -> list[dict]:
         result = self.plate_detector.predict(frame, conf=settings.plate_confidence,
