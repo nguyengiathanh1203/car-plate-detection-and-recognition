@@ -83,7 +83,6 @@ Toàn bộ đường cong hội tụ, ma trận nhầm lẫn trên tập kiểm 
 │   │   ├── OCR_Bach_Qua_trinh_xu_ly_Ban_01.ipynb
 │   │   └── OCR_Bach_Ban_01_Xem_va_Nap.ipynb
 │   └── Training/                         # Notebook gốc ghi lại quá trình tăng cường dữ liệu và huấn luyện
-│       ├── README.md                     # Hướng dẫn chi tiết các notebook huấn luyện và bảng kết quả đầu ra
 │       ├── agumentation.ipynb
 │       ├── plate-detection.ipynb
 │       ├── char-num-detection.ipynb
@@ -187,7 +186,6 @@ Tại thư mục gốc của dự án:
 
 - **Nguồn gốc và cách chia dữ liệu:** [dataset/Dataset.md](dataset/Dataset.md)
 - **Hướng dẫn đọc các notebook phân tích & làm sạch dữ liệu:** [notebook/EDA & Preprocessing/README.md](notebook/EDA%20&%20Preprocessing/README.md)
-- **Hướng dẫn các notebook huấn luyện mô hình & bảng biểu đồ kết quả:** [notebook/Training/README.md](notebook/Training/README.md)
 - **Chi tiết kỹ thuật luồng xử lý ảnh/video:** [docs/technical.md](docs/technical.md)
 - **Đối chiếu khớp kiến trúc suy luận và huấn luyện ResNet50:** [docs/ocr-fix.md](docs/ocr-fix.md)
 - **Thuật toán bám khung biển số nghiêng và tính điểm tin cậy:** [docs/confidence-and-outline.md](docs/confidence-and-outline.md)
