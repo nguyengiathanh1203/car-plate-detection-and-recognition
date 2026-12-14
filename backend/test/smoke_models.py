@@ -6,7 +6,7 @@ import json
 import cv2
 import numpy as np
 import torch
-from backend.pipeline import RecognitionEngine
+from backend.src.pipeline import RecognitionEngine
 
 
 def main():

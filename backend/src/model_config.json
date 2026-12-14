@@ -43,5 +43,5 @@
   "training_config_verified": false,
   "metadata_source": "models/resnet_training/checkpoint.pth",
   "training_source": "https://www.kaggle.com/code/nguyentunkit/resnet-basic-9e7f0a",
-  "note": "Model and forward match the supplied Kaggle notebook: timm resnet50, grayscale 128x128, Conv-BN-ReLU-GAP neck, Linear SVM. Class order and mean/std come from the checkpoint. Dataset crop preprocessing remains to be verified."
+  "note": "Model and forward match the supplied Kaggle notebook: timm resnet50, grayscale 128x128, Conv-BN-ReLU-GAP neck, Dropout(0.3), LayerNorm-Linear-ReLU-Dropout-Linear classifier. Class order and mean/std come from the checkpoint. Dataset crop preprocessing remains to be verified."
 }

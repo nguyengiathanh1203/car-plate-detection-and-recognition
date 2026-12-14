@@ -12,6 +12,9 @@ docs
 notebook
 results
 samples
+training
+backend/test
+backend/requirements-dev.txt
 
 .vscode
 .idea

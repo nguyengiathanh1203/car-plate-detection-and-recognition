@@ -39,7 +39,7 @@ cd /opt/plate-recognition
 mkdir -p .runtime
 nohup env PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
   MODEL_DEVICE=cpu YOLO_AUTOINSTALL=false YOLO_CONFIG_DIR=/tmp/Ultralytics \
-  .venv/bin/python -m uvicorn backend.main:app \
+  .venv/bin/python -m uvicorn backend.src.main:app \
   --host 127.0.0.1 --port 8000 --workers 1 \
   > .runtime/backend.log 2>&1 < /dev/null &
 echo $! > .runtime/backend.pid

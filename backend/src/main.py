@@ -1,4 +1,4 @@
-"""Local FastAPI server. Run: python -m uvicorn backend.main:app --host 127.0.0.1."""
+"""Local FastAPI server. Run: python -m uvicorn backend.src.main:app --host 127.0.0.1."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from copy import deepcopy
@@ -115,8 +115,7 @@ app.mount("/assets", StaticFiles(directory=settings.frontend_dir / "assets"), na
 
 @app.get("/api/health")
 def health():
-    files = [settings.models_dir / "plate_detector.pt", settings.models_dir / "character_detector.pt",
-             settings.models_dir / "resnet_training/best_model.pth"]
+    files = settings.weight_files
     config = json.loads(Path(__file__).with_name("model_config.json").read_text(encoding="utf-8"))
     architecture_verified = config.get("architecture_verified", False)
     return {"status": "ok", "models_present": all(path.is_file() and path.stat().st_size > 0 for path in files),
